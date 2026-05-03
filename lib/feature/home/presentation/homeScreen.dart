@@ -1,6 +1,9 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/core/widgets/app_drawer.dart';
+import 'package:flutter_application_1/core/widgets/pizzeria_logo.dart';
+import 'package:flutter_application_1/feature/cart/presentation/cart_screen.dart';
 import 'package:flutter_application_1/feature/products/presentation/menuScreen.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -20,30 +23,34 @@ class HomeScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: const Color(0xFFF2F2F2),
+      drawer: const AppDrawer(),
       body: SafeArea(
-        child: SingleChildScrollView(
+        child: Builder(
+          builder: (scaffoldContext) => SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(14, 16, 14, 30),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  Text(
-                    'пиццерия',
-                    style: TextStyle(
-                      fontSize: logoFontSize,
-                      fontWeight: FontWeight.w800,
-                      color: const Color(0xFFFF3E00),
+                  PizzeriaLogo(fontSize: logoFontSize),
+                  const Spacer(),
+                  InkWell(
+                    onTap: () => Navigator.of(context).pushNamed(CartScreen.routeName),
+                    customBorder: const CircleBorder(),
+                    child: const CircleAvatar(
+                      radius: 16,
+                      backgroundColor: Color(0xFFFF7A2D),
+                      child: Icon(Icons.shopping_bag_outlined, color: Colors.white, size: 18),
                     ),
                   ),
-                  const Spacer(),
-                  const CircleAvatar(
-                    radius: 16,
-                    backgroundColor: Color(0xFFFF7A2D),
-                    child: Icon(Icons.person_outline, color: Colors.white, size: 18),
+                  const SizedBox(width: 4),
+                  IconButton(
+                    onPressed: () => Scaffold.of(scaffoldContext).openDrawer(),
+                    icon: const Icon(Icons.menu, color: Color(0xFFFF7A2D), size: 32),
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
                   ),
-                  const SizedBox(width: 12),
-                  const Icon(Icons.menu, color: Color(0xFFFF7A2D), size: 32),
                 ],
               ),
               const SizedBox(height: 18),
@@ -105,6 +112,7 @@ class HomeScreen extends StatelessWidget {
               ),
             ],
           ),
+        ),
         ),
       ),
     );

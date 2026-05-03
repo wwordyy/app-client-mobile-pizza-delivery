@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/core/config/input_limits.dart';
 import 'package:flutter_application_1/feature/products/api/reviewsService.dart';
 import 'package:flutter_application_1/feature/products/data/models/reviewResponse.dart';
+import 'package:flutter_application_1/feature/products/logic/review_eligibility.dart';
 
 class ReviewsScreen extends StatefulWidget {
   const ReviewsScreen({super.key, required this.productId});
@@ -15,6 +17,7 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
   final _service = ReviewsService();
   bool _loading = true;
   List<ReviewResponse> _reviews = const [];
+  bool _canLeaveReview = false;
 
   @override
   void initState() {
@@ -25,14 +28,24 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
   Future<void> _load() async {
     setState(() => _loading = true);
     final data = await _service.getByProductId(widget.productId);
+    final canReview = await ReviewEligibility.userHasOrderedProduct(widget.productId);
     if (!mounted) return;
     setState(() {
       _reviews = data;
+      _canLeaveReview = canReview;
       _loading = false;
     });
   }
 
   Future<void> _openCreateDialog() async {
+    if (!_canLeaveReview) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Отзыв можно оставить только после заказа этого товара'),
+        ),
+      );
+      return;
+    }
     int rating = 5;
     final controller = TextEditingController();
     final submit = await showDialog<bool>(
@@ -60,12 +73,13 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
                   ),
                   TextField(
                     controller: controller,
-                    maxLength: 200,
+                    maxLength: InputLimits.reviewComment,
                     minLines: 2,
                     maxLines: 4,
                     decoration: const InputDecoration(
                       hintText: 'Комментарий (необязательно)',
                       border: OutlineInputBorder(),
+                      counterText: '',
                     ),
                   ),
                 ],
@@ -181,20 +195,29 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
                           ),
               ),
               Center(
-                child: SizedBox(
-                  width: 240,
-                  height: 42,
-                  child: ElevatedButton(
-                    onPressed: _openCreateDialog,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFFD9D9D9),
-                      foregroundColor: Colors.black,
-                      shape: const StadiumBorder(),
-                      elevation: 0,
-                    ),
-                    child: const Text('оставить отзыв'),
-                  ),
-                ),
+                child: _canLeaveReview
+                    ? SizedBox(
+                        width: 240,
+                        height: 42,
+                        child: ElevatedButton(
+                          onPressed: _openCreateDialog,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFFD9D9D9),
+                            foregroundColor: Colors.black,
+                            shape: const StadiumBorder(),
+                            elevation: 0,
+                          ),
+                          child: const Text('Оставить отзыв'),
+                        ),
+                      )
+                    : const Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 16),
+                        child: Text(
+                          'Отзыв можно оставить только после оформления заказа с этим товаром',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(fontSize: 14, color: Colors.black54, height: 1.35),
+                        ),
+                      ),
               ),
             ],
           ),

@@ -1,9 +1,14 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_application_1/core/config/app_config.dart';
+import 'package:flutter_application_1/core/config/input_limits.dart';
+import 'package:flutter_application_1/core/utils/product_image_url.dart';
+import 'package:flutter_application_1/core/widgets/app_drawer.dart';
+import 'package:flutter_application_1/core/widgets/pizzeria_logo.dart';
 import 'package:flutter_application_1/feature/products/api/productsService.dart';
 import 'package:flutter_application_1/feature/products/data/models/productResponse.dart';
+import 'package:flutter_application_1/feature/products/logic/menu_grouping.dart';
+import 'package:flutter_application_1/feature/cart/presentation/cart_screen.dart';
 import 'package:flutter_application_1/feature/products/presentation/productDetailsScreen.dart';
 
 class MenuScreen extends StatefulWidget {
@@ -15,13 +20,24 @@ class MenuScreen extends StatefulWidget {
   State<MenuScreen> createState() => _MenuScreenState();
 }
 
+class _ExtraCategoryOption {
+  const _ExtraCategoryOption({required this.id, required this.title});
+
+  final int id;
+  final String title;
+}
+
 class _MenuScreenState extends State<MenuScreen> {
   final _service = ProductsService();
   bool _loading = true;
-  String _type = '';
+  /// '' — всё меню; иначе `pizza` | `drink` | `extra` (допы, см. бэкенд `type=extra`).
+  String _filterType = '';
+  /// Только при `_filterType == 'extra'`: `null` — все допы, иначе фильтр `category_id`.
+  int? _extraCategoryId;
   String _sort = '';
   String _search = '';
-  List<ProductResponse> _items = const [];
+  List<MenuCatalogEntry> _catalog = const [];
+  List<_ExtraCategoryOption> _extraCategories = const [];
   Timer? _debounce;
 
   @override
@@ -33,22 +49,64 @@ class _MenuScreenState extends State<MenuScreen> {
   @override
   void initState() {
     super.initState();
+    _loadExtraCategoryChips();
     _load();
+  }
+
+  /// Список категорий допов из каталога (публичного отдельного URL нет).
+  Future<void> _loadExtraCategoryChips() async {
+    try {
+      final items = await _service.getAll(type: 'extra');
+      final titles = <int, String>{};
+      for (final p in items) {
+        final id = p.categoryId;
+        if (id == null) continue;
+        final t = (p.categoryTitle ?? '').trim();
+        if (!titles.containsKey(id) || (titles[id]!.isEmpty && t.isNotEmpty)) {
+          titles[id] = t;
+        }
+      }
+      final list = titles.entries
+          .map(
+            (e) => _ExtraCategoryOption(
+              id: e.key,
+              title: e.value.isEmpty ? 'Категория ${e.key}' : e.value,
+            ),
+          )
+          .toList()
+        ..sort(
+          (a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()),
+        );
+      if (mounted) setState(() => _extraCategories = list);
+    } catch (_) {
+      if (mounted) setState(() => _extraCategories = const []);
+    }
   }
 
   Future<void> _load() async {
     setState(() => _loading = true);
     try {
-      final items = await _service.getAll(type: _type, search: _search, sort: _sort);
-      if (mounted) setState(() => _items = items);
+      final items = await _service.getAll(
+        type: _filterType.isEmpty ? null : _filterType,
+        search: _search,
+        sort: _sort,
+        categoryId: _filterType == 'extra' ? _extraCategoryId : null,
+      );
+      if (mounted) setState(() => _catalog = groupProductsForMenu(items));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
   }
 
-  void _setType(String type) {
-    if (_type == type) return;
-    setState(() => _type = type);
+  void _selectFilter({
+    required String filterType,
+    int? extraCategoryId,
+  }) {
+    if (_filterType == filterType && _extraCategoryId == extraCategoryId) return;
+    setState(() {
+      _filterType = filterType;
+      _extraCategoryId = filterType == 'extra' ? extraCategoryId : null;
+    });
     _load();
   }
 
@@ -68,30 +126,27 @@ class _MenuScreenState extends State<MenuScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
+      drawer: const AppDrawer(),
       floatingActionButton: FloatingActionButton(
-        onPressed: () {},
+        onPressed: () => Navigator.of(context).pushNamed(CartScreen.routeName),
         backgroundColor: const Color(0xFFFF7A2D),
         child: const Icon(Icons.shopping_bag_outlined, color: Colors.white),
       ),
       body: SafeArea(
-        child: Padding(
+        child: Builder(
+          builder: (scaffoldContext) => Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
           child: Column(
             children: [
               Row(
                 children: [
-                  const Text(
-                    'пиццерия',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w800,
-                      color: Color(0xFFFF3E00),
-                    ),
-                  ),
+                  const PizzeriaLogo(fontSize: 18),
                   const Spacer(),
                   IconButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(Icons.arrow_back, color: Color(0xFFFF7A2D)),
+                    onPressed: () => Scaffold.of(scaffoldContext).openDrawer(),
+                    icon: const Icon(Icons.menu, color: Color(0xFFFF7A2D)),
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
                   ),
                 ],
               ),
@@ -103,11 +158,33 @@ class _MenuScreenState extends State<MenuScreen> {
                 child: ListView(
                   scrollDirection: Axis.horizontal,
                   children: [
-                    _Chip(label: 'Показать все', selected: _type.isEmpty, onTap: () => _setType('')),
-                    _Chip(label: 'Пиццы', selected: _type == 'pizza', onTap: () => _setType('pizza')),
-                    _Chip(label: 'Снеки', selected: _type == 'snack', onTap: () => _setType('snack')),
-                    _Chip(label: 'Напитки', selected: _type == 'drink', onTap: () => _setType('drink')),
-                    _Chip(label: 'Соусы', selected: _type == 'sauce', onTap: () => _setType('sauce')),
+                    _Chip(
+                      label: 'Показать все',
+                      selected: _filterType.isEmpty,
+                      onTap: () => _selectFilter(filterType: ''),
+                    ),
+                    _Chip(
+                      label: 'Пиццы',
+                      selected: _filterType == 'pizza',
+                      onTap: () => _selectFilter(filterType: 'pizza'),
+                    ),
+                    _Chip(
+                      label: 'Напитки',
+                      selected: _filterType == 'drink',
+                      onTap: () => _selectFilter(filterType: 'drink'),
+                    ),
+                    _Chip(
+                      label: 'Все допы',
+                      selected: _filterType == 'extra' && _extraCategoryId == null,
+                      onTap: () => _selectFilter(filterType: 'extra', extraCategoryId: null),
+                    ),
+                    ..._extraCategories.map(
+                      (c) => _Chip(
+                        label: c.title,
+                        selected: _filterType == 'extra' && _extraCategoryId == c.id,
+                        onTap: () => _selectFilter(filterType: 'extra', extraCategoryId: c.id),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -117,11 +194,13 @@ class _MenuScreenState extends State<MenuScreen> {
                   Expanded(
                     child: TextField(
                       onChanged: _setSearch,
+                      maxLength: InputLimits.menuSearch,
                       decoration: InputDecoration(
                         hintText: 'Поиск…',
                         filled: true,
                         fillColor: const Color(0xFFF2F2F2),
                         prefixIcon: const Icon(Icons.search),
+                        counterText: '',
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(28),
                           borderSide: BorderSide.none,
@@ -145,20 +224,25 @@ class _MenuScreenState extends State<MenuScreen> {
               Expanded(
                 child: _loading
                     ? const Center(child: CircularProgressIndicator())
-                    : _items.isEmpty
+                    : _catalog.isEmpty
                         ? const Center(child: Text('Ничего не найдено'))
                         : ListView.separated(
                             padding: const EdgeInsets.only(bottom: 80),
-                            itemCount: _items.length,
+                            itemCount: _catalog.length,
                             separatorBuilder: (_, __) => const SizedBox(height: 14),
                             itemBuilder: (context, idx) {
-                              final p = _items[idx];
+                              final entry = _catalog[idx];
                               return _ProductRow(
-                                product: p,
+                                entry: entry,
                                 onTap: () {
                                   Navigator.of(context).push(
                                     MaterialPageRoute(
-                                      builder: (_) => ProductDetailsScreen(productId: p.id),
+                                      builder: (_) => ProductDetailsScreen(
+                                        productId: entry.representative.id,
+                                        variants: entry.variants.length > 1
+                                            ? entry.variants
+                                            : null,
+                                      ),
                                     ),
                                   );
                                 },
@@ -168,6 +252,7 @@ class _MenuScreenState extends State<MenuScreen> {
               ),
             ],
           ),
+        ),
         ),
       ),
     );
@@ -204,25 +289,34 @@ class _Chip extends StatelessWidget {
   }
 }
 
-class _ProductRow extends StatelessWidget {
-  const _ProductRow({required this.product, required this.onTap});
+String? _categorySubtitleForMenu(ProductResponse product) {
+  final t = product.productType.trim().toLowerCase();
+  const extraLike = {'extra', 'extras', 'snack', 'sauce'};
+  if (!extraLike.contains(t)) return null;
+  final c = product.categoryTitle?.trim() ?? '';
+  return c.isEmpty ? null : c;
+}
 
-  final ProductResponse product;
+class _ProductRow extends StatelessWidget {
+  const _ProductRow({required this.entry, required this.onTap});
+
+  final MenuCatalogEntry entry;
   final VoidCallback onTap;
 
-  String? _imageUrl() {
-    final u = product.imgUrl.trim();
-    if (u.isEmpty) return null;
-    final uri = Uri.tryParse(u);
-    if (uri != null && uri.hasScheme) return u;
-    final base = AppConfig.apiBaseUrl.replaceAll(RegExp(r'/$'), '');
-    final path = u.startsWith('/') ? u : '/$u';
-    return '$base$path';
+  String _priceLabel() {
+    final v = entry.variants;
+    if (v.length == 1) {
+      return v.first.basePrice.toStringAsFixed(2).replaceAll('.', ',');
+    }
+    final minP = v.map((e) => e.basePrice).reduce((a, b) => a < b ? a : b);
+    return 'от ${minP.toStringAsFixed(2).replaceAll('.', ',')}';
   }
 
   @override
   Widget build(BuildContext context) {
-    final url = _imageUrl();
+    final product = entry.representative;
+    final categoryLine = _categorySubtitleForMenu(product);
+    final url = resolveProductImageUrl(product.imgUrl);
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(14),
@@ -253,6 +347,13 @@ class _ProductRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(product.title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+                  if (categoryLine != null) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      categoryLine,
+                      style: const TextStyle(color: Colors.black38, fontSize: 11, fontWeight: FontWeight.w500),
+                    ),
+                  ],
                   const SizedBox(height: 4),
                   Text(
                     product.description,
@@ -262,7 +363,7 @@ class _ProductRow extends StatelessWidget {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    product.basePrice.toStringAsFixed(2).replaceAll('.', ','),
+                    _priceLabel(),
                     style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
                   ),
                 ],

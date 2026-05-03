@@ -1,3 +1,5 @@
+import 'package:flutter_application_1/core/constants/stock_constants.dart';
+
 class ProductResponse {
   final int id;
   final String title;
@@ -9,6 +11,11 @@ class ProductResponse {
   final String? volume;
   final String? sizePizza;
   final String? thicknessPizza;
+  final int? categoryId;
+  final String? categoryTitle;
+
+  /// Остаток на складе (`GET /api/products` и карточка товара).
+  final int stock;
 
   ProductResponse({
     required this.id,
@@ -21,6 +28,9 @@ class ProductResponse {
     this.volume,
     this.sizePizza,
     this.thicknessPizza,
+    this.categoryId,
+    this.categoryTitle,
+    this.stock = kUnknownStockCap,
   });
 
   factory ProductResponse.fromJson(Map<String, dynamic> json) {
@@ -35,6 +45,9 @@ class ProductResponse {
       volume: json['volume']?.toString(),
       sizePizza: json['size_pizza']?.toString(),
       thicknessPizza: json['thickness_pizza']?.toString(),
+      categoryId: (json['category_id'] as num?)?.toInt(),
+      categoryTitle: json['category_title']?.toString(),
+      stock: (json['stock'] as num?)?.toInt() ?? kUnknownStockCap,
     );
   }
 }

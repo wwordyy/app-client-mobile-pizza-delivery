@@ -11,11 +11,13 @@ class ProductsService {
     String? type,
     String? search,
     String? sort,
+    int? categoryId,
   }) async {
     final qp = <String, dynamic>{};
     if (type != null && type.isNotEmpty) qp['type'] = type;
     if (search != null && search.trim().isNotEmpty) qp['search'] = search.trim();
     if (sort != null && sort.isNotEmpty) qp['sort'] = sort;
+    if (categoryId != null) qp['category_id'] = categoryId;
 
     final resp = await _dio.get('/api/products', queryParameters: qp);
     final data = resp.data;

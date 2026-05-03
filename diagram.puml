@@ -1,0 +1,914 @@
+@startuml
+set namespaceSeparator ::
+
+class "flutter_application_1::core::config::app_config.dart::AppConfig" {
+  {static} +String productImageFilesPath
+  {static} +String apiBaseUrl
+}
+
+class "flutter_application_1::core::network::dio_client.dart::DioClient" {
+  {static} -SessionStorage _session
+  {static} +Dio instance
+}
+
+"flutter_application_1::core::network::dio_client.dart::DioClient" o-- "flutter_application_1::core::storage::session_storage.dart::SessionStorage"
+"flutter_application_1::core::network::dio_client.dart::DioClient" o-- "dio::src::dio.dart::Dio"
+
+class "flutter_application_1::core::storage::review_purchase_storage.dart::ReviewPurchaseStorage" {
+  {static} +ReviewPurchaseStorage instance
+  {static} -String _key
+  +dynamic addPurchasedProductIds()
+  +dynamic hasPurchasedProductId()
+  +dynamic clear()
+}
+
+"flutter_application_1::core::storage::review_purchase_storage.dart::ReviewPurchaseStorage" o-- "flutter_application_1::core::storage::review_purchase_storage.dart::ReviewPurchaseStorage"
+
+class "flutter_application_1::core::storage::session_storage.dart::SessionStorage" {
+  {static} -String _tokenKey
+  +dynamic saveToken()
+  +dynamic readToken()
+  +dynamic clearToken()
+}
+
+class "flutter_application_1::core::utils::card_validators.dart::CardValidators" {
+  {static} +String? cardNumber()
+  {static} +String? expiryMmYy()
+  {static} +String? cardHolder()
+  {static} +String? cvc()
+}
+
+class "flutter_application_1::core::utils::validators.dart::Validators" {
+  {static} +String? email()
+  {static} +String? nickname()
+  {static} +String? password()
+  {static} +String? phoneRu()
+  {static} +String? resetCode()
+  {static} +String? confirmPassword()
+}
+
+class "flutter_application_1::core::widgets::app_drawer.dart::AppDrawer" {
+  +Widget build()
+}
+
+"flutter::src::widgets::framework.dart::StatelessWidget" <|-- "flutter_application_1::core::widgets::app_drawer.dart::AppDrawer"
+
+class "flutter_application_1::core::widgets::pizzeria_logo.dart::PizzeriaLogo" {
+  +double fontSize
+  +bool useInkWell
+  {static} +void navigateToHome()
+  +Widget build()
+}
+
+"flutter::src::widgets::framework.dart::StatelessWidget" <|-- "flutter_application_1::core::widgets::pizzeria_logo.dart::PizzeriaLogo"
+
+class "flutter_application_1::feature::auth::api::authService.dart::AuthService" {
+  -Dio _dio
+  +dynamic login()
+  +dynamic register()
+  +dynamic logout()
+  +dynamic Future()
+  +dynamic ()
+  +dynamic >()
+  +dynamic requestPasswordReset()
+  +dynamic Future()
+  +dynamic ()
+  +dynamic >()
+  +dynamic resetPassword()
+}
+
+"flutter_application_1::feature::auth::api::authService.dart::AuthService" o-- "dio::src::dio.dart::Dio"
+
+class "flutter_application_1::feature::auth::data::models::authResponse.dart::Authresponse" {
+  +String token
+  +User user
+}
+
+"flutter_application_1::feature::auth::data::models::authResponse.dart::Authresponse" o-- "flutter_application_1::feature::auth::data::models::userModel.dart::User"
+
+class "flutter_application_1::feature::auth::data::models::userModel.dart::User" {
+  +int id
+  +String email
+  +String username
+}
+
+class "flutter_application_1::feature::auth::presentation::forgot_password_screen.dart::ForgotPasswordScreen" {
+  {static} +String routeName
+  +State<ForgotPasswordScreen> createState()
+}
+
+"flutter::src::widgets::framework.dart::StatefulWidget" <|-- "flutter_application_1::feature::auth::presentation::forgot_password_screen.dart::ForgotPasswordScreen"
+
+class "flutter_application_1::feature::auth::presentation::forgot_password_screen.dart::_ForgotPasswordScreenState" {
+  -GlobalKey<FormState> _formKey
+  -TextEditingController _emailController
+  -TextEditingController _codeController
+  -TextEditingController _passwordController
+  -AuthService _authService
+  -bool _isSendingCode
+  -bool _isSubmitting
+  -bool _obscurePassword
+  -bool _codeSentHint
+  {static} -TextStyle _fieldTextStyle
+  -InputDecoration _pillDecoration()
+  +void dispose()
+  -dynamic _sendCode()
+  -dynamic _resetPassword()
+  -void _goToLogin()
+  +Widget build()
+}
+
+"flutter_application_1::feature::auth::presentation::forgot_password_screen.dart::_ForgotPasswordScreenState" o-- "flutter::src::widgets::framework.dart::GlobalKey<FormState>"
+"flutter_application_1::feature::auth::presentation::forgot_password_screen.dart::_ForgotPasswordScreenState" o-- "flutter::src::widgets::editable_text.dart::TextEditingController"
+"flutter_application_1::feature::auth::presentation::forgot_password_screen.dart::_ForgotPasswordScreenState" o-- "flutter_application_1::feature::auth::api::authService.dart::AuthService"
+"flutter_application_1::feature::auth::presentation::forgot_password_screen.dart::_ForgotPasswordScreenState" o-- "flutter::src::painting::text_style.dart::TextStyle"
+"flutter::src::widgets::framework.dart::State" <|-- "flutter_application_1::feature::auth::presentation::forgot_password_screen.dart::_ForgotPasswordScreenState"
+
+class "flutter_application_1::feature::auth::presentation::loginScreen.dart::LoginScreen" {
+  {static} +String routeName
+  +State<LoginScreen> createState()
+}
+
+"flutter::src::widgets::framework.dart::StatefulWidget" <|-- "flutter_application_1::feature::auth::presentation::loginScreen.dart::LoginScreen"
+
+class "flutter_application_1::feature::auth::presentation::loginScreen.dart::_LoginScreenState" {
+  -GlobalKey<FormState> _formKey
+  -TextEditingController _emailController
+  -TextEditingController _passwordController
+  -AuthService _authService
+  -SessionStorage _session
+  -bool _isLoading
+  -bool _obscurePassword
+  {static} -TextStyle _fieldTextStyle
+  -InputDecoration _pillDecoration()
+  +void dispose()
+  -dynamic _login()
+  +Widget build()
+}
+
+"flutter_application_1::feature::auth::presentation::loginScreen.dart::_LoginScreenState" o-- "flutter::src::widgets::framework.dart::GlobalKey<FormState>"
+"flutter_application_1::feature::auth::presentation::loginScreen.dart::_LoginScreenState" o-- "flutter::src::widgets::editable_text.dart::TextEditingController"
+"flutter_application_1::feature::auth::presentation::loginScreen.dart::_LoginScreenState" o-- "flutter_application_1::feature::auth::api::authService.dart::AuthService"
+"flutter_application_1::feature::auth::presentation::loginScreen.dart::_LoginScreenState" o-- "flutter_application_1::core::storage::session_storage.dart::SessionStorage"
+"flutter_application_1::feature::auth::presentation::loginScreen.dart::_LoginScreenState" o-- "flutter::src::painting::text_style.dart::TextStyle"
+"flutter::src::widgets::framework.dart::State" <|-- "flutter_application_1::feature::auth::presentation::loginScreen.dart::_LoginScreenState"
+
+class "flutter_application_1::feature::auth::presentation::registerScreen.dart::RegisterScreen" {
+  {static} +String routeName
+  +State<RegisterScreen> createState()
+}
+
+"flutter::src::widgets::framework.dart::StatefulWidget" <|-- "flutter_application_1::feature::auth::presentation::registerScreen.dart::RegisterScreen"
+
+class "flutter_application_1::feature::auth::presentation::registerScreen.dart::_RegisterScreenState" {
+  -GlobalKey<FormState> _formKey
+  -TextEditingController _nicknameController
+  -TextEditingController _emailController
+  -TextEditingController _passwordController
+  -TextEditingController _confirmPasswordController
+  -AuthService _authService
+  -SessionStorage _session
+  -bool _isLoading
+  -bool _obscurePassword
+  {static} -TextStyle _fieldTextStyle
+  -InputDecoration _pillDecoration()
+  +void dispose()
+  -dynamic _register()
+  +Widget build()
+}
+
+"flutter_application_1::feature::auth::presentation::registerScreen.dart::_RegisterScreenState" o-- "flutter::src::widgets::framework.dart::GlobalKey<FormState>"
+"flutter_application_1::feature::auth::presentation::registerScreen.dart::_RegisterScreenState" o-- "flutter::src::widgets::editable_text.dart::TextEditingController"
+"flutter_application_1::feature::auth::presentation::registerScreen.dart::_RegisterScreenState" o-- "flutter_application_1::feature::auth::api::authService.dart::AuthService"
+"flutter_application_1::feature::auth::presentation::registerScreen.dart::_RegisterScreenState" o-- "flutter_application_1::core::storage::session_storage.dart::SessionStorage"
+"flutter_application_1::feature::auth::presentation::registerScreen.dart::_RegisterScreenState" o-- "flutter::src::painting::text_style.dart::TextStyle"
+"flutter::src::widgets::framework.dart::State" <|-- "flutter_application_1::feature::auth::presentation::registerScreen.dart::_RegisterScreenState"
+
+class "flutter_application_1::feature::cart::api::cart_service.dart::CartService" {
+  -Dio _dio
+  +dynamic getAll()
+  +dynamic Future()
+  +dynamic ()
+  +dynamic >()
+  +dynamic addItem()
+  +dynamic Future()
+  +dynamic ()
+  +dynamic >()
+  +dynamic updateQuantity()
+  +dynamic Future()
+  +dynamic ()
+  +dynamic >()
+  +dynamic removeLine()
+}
+
+"flutter_application_1::feature::cart::api::cart_service.dart::CartService" o-- "dio::src::dio.dart::Dio"
+
+class "flutter_application_1::feature::cart::cart_store.dart::CartStore" {
+  {static} +CartStore instance
+  -CartService _service
+  -List<CartItem> _items
+  +List<CartItem> items
+  +double totalRub
+  +int itemCount
+  +dynamic refresh()
+  +dynamic Future()
+  +dynamic ()
+  +dynamic >()
+  +dynamic addOrIncrement()
+  +dynamic setQuantity()
+  +void clearLocal()
+}
+
+"flutter_application_1::feature::cart::cart_store.dart::CartStore" o-- "flutter_application_1::feature::cart::cart_store.dart::CartStore"
+"flutter_application_1::feature::cart::cart_store.dart::CartStore" o-- "flutter_application_1::feature::cart::api::cart_service.dart::CartService"
+"flutter::src::foundation::change_notifier.dart::ChangeNotifier" <|-- "flutter_application_1::feature::cart::cart_store.dart::CartStore"
+
+class "flutter_application_1::feature::cart::data::cart_item.dart::CartItem" {
+  +int cartLineId
+  +int productId
+  +String title
+  +String imgUrl
+  +String subtitle
+  +double unitPrice
+  +int quantity
+  +double lineTotal
+}
+
+class "flutter_application_1::feature::cart::data::cart_line_response.dart::CartLineResponse" {
+  +int id
+  +int productId
+  +int quantity
+  +String productName
+  +String imgUrl
+  +double unitPrice
+  +String optionsLine
+}
+
+class "flutter_application_1::feature::cart::presentation::cart_screen.dart::CartScreen" {
+  {static} +String routeName
+  +State<CartScreen> createState()
+}
+
+"flutter::src::widgets::framework.dart::StatefulWidget" <|-- "flutter_application_1::feature::cart::presentation::cart_screen.dart::CartScreen"
+
+class "flutter_application_1::feature::cart::presentation::cart_screen.dart::_CartScreenState" {
+  -CartStore _store
+  -bool _loading
+  +void initState()
+  -dynamic _loadCart()
+  +void dispose()
+  -void _onCart()
+  -String _formatSum()
+  -String _formatUnitPrice()
+  +Widget build()
+}
+
+"flutter_application_1::feature::cart::presentation::cart_screen.dart::_CartScreenState" o-- "flutter_application_1::feature::cart::cart_store.dart::CartStore"
+"flutter::src::widgets::framework.dart::State" <|-- "flutter_application_1::feature::cart::presentation::cart_screen.dart::_CartScreenState"
+
+class "flutter_application_1::feature::cart::presentation::cart_screen.dart::_CartLine" {
+  +CartItem item
+  +String unitLabel
+  +dynamic Function() onMinus
+  +dynamic Function() onPlus
+  -void _openProduct()
+  +Widget build()
+}
+
+"flutter_application_1::feature::cart::presentation::cart_screen.dart::_CartLine" o-- "flutter_application_1::feature::cart::data::cart_item.dart::CartItem"
+"flutter_application_1::feature::cart::presentation::cart_screen.dart::_CartLine" o-- "null::dynamic Function()"
+"flutter::src::widgets::framework.dart::StatelessWidget" <|-- "flutter_application_1::feature::cart::presentation::cart_screen.dart::_CartLine"
+
+class "flutter_application_1::feature::cart::presentation::cart_screen.dart::_CartLineThumbnail" {
+  +int productId
+  +String imgUrl
+  +State<_CartLineThumbnail> createState()
+}
+
+"flutter::src::widgets::framework.dart::StatefulWidget" <|-- "flutter_application_1::feature::cart::presentation::cart_screen.dart::_CartLineThumbnail"
+
+class "flutter_application_1::feature::cart::presentation::cart_screen.dart::_CartLineThumbnailState" {
+  -ProductsService _products
+  -dynamic _productFuture
+  +void initState()
+  +void didUpdateWidget()
+  -void _scheduleFallback()
+  +Widget build()
+  -Widget _fallbackPlaceholder()
+}
+
+"flutter_application_1::feature::cart::presentation::cart_screen.dart::_CartLineThumbnailState" o-- "flutter_application_1::feature::products::api::productsService.dart::ProductsService"
+"flutter::src::widgets::framework.dart::State" <|-- "flutter_application_1::feature::cart::presentation::cart_screen.dart::_CartLineThumbnailState"
+
+class "flutter_application_1::feature::checkout::presentation::add_card_screen.dart::AddCardScreen" {
+  +State<AddCardScreen> createState()
+}
+
+"flutter::src::widgets::framework.dart::StatefulWidget" <|-- "flutter_application_1::feature::checkout::presentation::add_card_screen.dart::AddCardScreen"
+
+class "flutter_application_1::feature::checkout::presentation::add_card_screen.dart::_AddCardScreenState" {
+  -GlobalKey<FormState> _formKey
+  -TextEditingController _numberController
+  -TextEditingController _expiryController
+  -TextEditingController _holderController
+  -TextEditingController _cvcController
+  +void dispose()
+  -void _submit()
+  -InputDecoration _field()
+  +Widget build()
+}
+
+"flutter_application_1::feature::checkout::presentation::add_card_screen.dart::_AddCardScreenState" o-- "flutter::src::widgets::framework.dart::GlobalKey<FormState>"
+"flutter_application_1::feature::checkout::presentation::add_card_screen.dart::_AddCardScreenState" o-- "flutter::src::widgets::editable_text.dart::TextEditingController"
+"flutter::src::widgets::framework.dart::State" <|-- "flutter_application_1::feature::checkout::presentation::add_card_screen.dart::_AddCardScreenState"
+
+class "flutter_application_1::feature::checkout::presentation::add_card_screen.dart::_MmYyInputFormatter" {
+  +TextEditingValue formatEditUpdate()
+}
+
+"flutter::src::services::text_formatter.dart::TextInputFormatter" <|-- "flutter_application_1::feature::checkout::presentation::add_card_screen.dart::_MmYyInputFormatter"
+
+class "flutter_application_1::feature::checkout::presentation::checkout_screen.dart::CheckoutScreen" {
+  {static} +String routeName
+  +State<CheckoutScreen> createState()
+}
+
+"flutter::src::widgets::framework.dart::StatefulWidget" <|-- "flutter_application_1::feature::checkout::presentation::checkout_screen.dart::CheckoutScreen"
+
+class "flutter_application_1::feature::checkout::presentation::checkout_screen.dart::_CheckoutScreenState" {
+  -GlobalKey<FormState> _formKey
+  -TextEditingController _addressController
+  -TextEditingController _commentController
+  -TextEditingController _dateDisplayController
+  -OrdersService _ordersService
+  -DeliveryAddressesService _addressesService
+  -DateTime? _deliveryDate
+  -int _paymentMethodId
+  -bool _submitting
+  {static} -Color _greyFill
+  {static} -TextStyle _fieldTextStyle
+  +void initState()
+  -dynamic _prefillAddress()
+  +void dispose()
+  -String _formatSum()
+  -String _deliveryDateLabel()
+  -String _deliveryDateApi()
+  -dynamic _pickDate()
+  -String? _dateValidator()
+  -String? _addressValidator()
+  -dynamic _onPaymentChanged()
+  -InputDecoration _greyField()
+  -dynamic _submit()
+  +Widget build()
+}
+
+"flutter_application_1::feature::checkout::presentation::checkout_screen.dart::_CheckoutScreenState" o-- "flutter::src::widgets::framework.dart::GlobalKey<FormState>"
+"flutter_application_1::feature::checkout::presentation::checkout_screen.dart::_CheckoutScreenState" o-- "flutter::src::widgets::editable_text.dart::TextEditingController"
+"flutter_application_1::feature::checkout::presentation::checkout_screen.dart::_CheckoutScreenState" o-- "flutter_application_1::feature::orders::api::orders_service.dart::OrdersService"
+"flutter_application_1::feature::checkout::presentation::checkout_screen.dart::_CheckoutScreenState" o-- "flutter_application_1::feature::delivery::api::delivery_addresses_service.dart::DeliveryAddressesService"
+"flutter_application_1::feature::checkout::presentation::checkout_screen.dart::_CheckoutScreenState" o-- "dart::ui::Color"
+"flutter_application_1::feature::checkout::presentation::checkout_screen.dart::_CheckoutScreenState" o-- "flutter::src::painting::text_style.dart::TextStyle"
+"flutter::src::widgets::framework.dart::State" <|-- "flutter_application_1::feature::checkout::presentation::checkout_screen.dart::_CheckoutScreenState"
+
+class "flutter_application_1::feature::delivery::api::delivery_addresses_service.dart::DeliveryAddressesService" {
+  -Dio _dio
+  +dynamic getAll()
+  +dynamic Future()
+  +dynamic ()
+  +dynamic >()
+  +dynamic create()
+  +dynamic Future()
+  +dynamic ()
+  +dynamic >()
+  +dynamic update()
+  +dynamic Future()
+  +dynamic ()
+  +dynamic >()
+  +dynamic delete()
+}
+
+"flutter_application_1::feature::delivery::api::delivery_addresses_service.dart::DeliveryAddressesService" o-- "dio::src::dio.dart::Dio"
+
+class "flutter_application_1::feature::delivery::data::models::delivery_address_response.dart::DeliveryAddressResponse" {
+  +int id
+  +int userId
+  +String label
+  +String line
+  +bool isDefault
+  +DateTime? createdAt
+  +DateTime? updatedAt
+  {static} -DateTime? _parse()
+}
+
+class "flutter_application_1::feature::delivery::presentation::delivery_addresses_screen.dart::DeliveryAddressesScreen" {
+  {static} +String routeName
+  +State<DeliveryAddressesScreen> createState()
+}
+
+"flutter::src::widgets::framework.dart::StatefulWidget" <|-- "flutter_application_1::feature::delivery::presentation::delivery_addresses_screen.dart::DeliveryAddressesScreen"
+
+class "flutter_application_1::feature::delivery::presentation::delivery_addresses_screen.dart::_DeliveryAddressesScreenState" {
+  -DeliveryAddressesService _service
+  -List<DeliveryAddressResponse> _items
+  -bool _loading
+  -bool _failed
+  +void initState()
+  -dynamic _load()
+  -dynamic _openEdit()
+  -dynamic _setDefault()
+  -dynamic _confirmDelete()
+  +Widget build()
+}
+
+"flutter_application_1::feature::delivery::presentation::delivery_addresses_screen.dart::_DeliveryAddressesScreenState" o-- "flutter_application_1::feature::delivery::api::delivery_addresses_service.dart::DeliveryAddressesService"
+"flutter::src::widgets::framework.dart::State" <|-- "flutter_application_1::feature::delivery::presentation::delivery_addresses_screen.dart::_DeliveryAddressesScreenState"
+
+class "flutter_application_1::feature::delivery::presentation::edit_delivery_address_screen.dart::EditDeliveryAddressScreen" {
+  +DeliveryAddressResponse? existing
+  +State<EditDeliveryAddressScreen> createState()
+}
+
+"flutter_application_1::feature::delivery::presentation::edit_delivery_address_screen.dart::EditDeliveryAddressScreen" o-- "flutter_application_1::feature::delivery::data::models::delivery_address_response.dart::DeliveryAddressResponse"
+"flutter::src::widgets::framework.dart::StatefulWidget" <|-- "flutter_application_1::feature::delivery::presentation::edit_delivery_address_screen.dart::EditDeliveryAddressScreen"
+
+class "flutter_application_1::feature::delivery::presentation::edit_delivery_address_screen.dart::_EditDeliveryAddressScreenState" {
+  -GlobalKey<FormState> _formKey
+  -TextEditingController _labelController
+  -TextEditingController _lineController
+  -DeliveryAddressesService _service
+  -bool _isDefault
+  -bool _saving
+  -bool _isEdit
+  +void initState()
+  +void dispose()
+  -String? _lineValidator()
+  -dynamic _save()
+  +Widget build()
+  -InputDecoration _decoration()
+}
+
+"flutter_application_1::feature::delivery::presentation::edit_delivery_address_screen.dart::_EditDeliveryAddressScreenState" o-- "flutter::src::widgets::framework.dart::GlobalKey<FormState>"
+"flutter_application_1::feature::delivery::presentation::edit_delivery_address_screen.dart::_EditDeliveryAddressScreenState" o-- "flutter::src::widgets::editable_text.dart::TextEditingController"
+"flutter_application_1::feature::delivery::presentation::edit_delivery_address_screen.dart::_EditDeliveryAddressScreenState" o-- "flutter_application_1::feature::delivery::api::delivery_addresses_service.dart::DeliveryAddressesService"
+"flutter::src::widgets::framework.dart::State" <|-- "flutter_application_1::feature::delivery::presentation::edit_delivery_address_screen.dart::_EditDeliveryAddressScreenState"
+
+class "flutter_application_1::feature::favorites::api::favorites_service.dart::FavoritesService" {
+  -Dio _dio
+  +dynamic getAll()
+  +dynamic Future()
+  +dynamic ()
+  +dynamic >()
+  +dynamic add()
+  +dynamic Future()
+  +dynamic ()
+  +dynamic >()
+  +dynamic remove()
+}
+
+"flutter_application_1::feature::favorites::api::favorites_service.dart::FavoritesService" o-- "dio::src::dio.dart::Dio"
+
+class "flutter_application_1::feature::favorites::data::models::favorite_response.dart::FavoriteResponse" {
+  +int id
+  +int productId
+  +String productName
+  +double price
+  +String imgUrl
+}
+
+class "flutter_application_1::feature::favorites::presentation::favorites_screen.dart::FavoritesScreen" {
+  {static} +String routeName
+  +State<FavoritesScreen> createState()
+}
+
+"flutter::src::widgets::framework.dart::StatefulWidget" <|-- "flutter_application_1::feature::favorites::presentation::favorites_screen.dart::FavoritesScreen"
+
+class "flutter_application_1::feature::favorites::presentation::favorites_screen.dart::_FavoritesScreenState" {
+  -FavoritesService _service
+  -List<FavoriteResponse> _items
+  -bool _loading
+  -bool _loadFailed
+  +void initState()
+  -dynamic _load()
+  -String _formatPrice()
+  -dynamic _remove()
+  +Widget build()
+}
+
+"flutter_application_1::feature::favorites::presentation::favorites_screen.dart::_FavoritesScreenState" o-- "flutter_application_1::feature::favorites::api::favorites_service.dart::FavoritesService"
+"flutter::src::widgets::framework.dart::State" <|-- "flutter_application_1::feature::favorites::presentation::favorites_screen.dart::_FavoritesScreenState"
+
+class "flutter_application_1::feature::home::presentation::homeScreen.dart::HomeScreen" {
+  {static} +String routeName
+  +Widget build()
+}
+
+"flutter::src::widgets::framework.dart::StatelessWidget" <|-- "flutter_application_1::feature::home::presentation::homeScreen.dart::HomeScreen"
+
+class "flutter_application_1::feature::home::presentation::homeScreen.dart::_HeroImage" {
+  {static} -String _assetPath
+  +Widget build()
+}
+
+"flutter::src::widgets::framework.dart::StatelessWidget" <|-- "flutter_application_1::feature::home::presentation::homeScreen.dart::_HeroImage"
+
+class "flutter_application_1::feature::orders::api::orders_service.dart::OrdersService" {
+  -Dio _dio
+  +dynamic getAll()
+  +dynamic getById()
+  +dynamic Future()
+  +dynamic ()
+  +dynamic >()
+  +dynamic create()
+}
+
+"flutter_application_1::feature::orders::api::orders_service.dart::OrdersService" o-- "dio::src::dio.dart::Dio"
+
+class "flutter_application_1::feature::orders::data::models::order_response.dart::OrderResponse" {
+  +int id
+  +int userId
+  +DateTime? dateOfOrder
+  +DateTime? deliveryDate
+  +double sumOrder
+  +String addresses
+  +String paymentMethod
+  +String statusOrder
+  +DateTime? createdAt
+  +List<Map<String, dynamic>>? items
+  +DateTime? displayCreatedAt
+  +String status
+  +double total
+  {static} -DateTime? _parseDate()
+  {static} -List<Map<String, dynamic>>? _itemLinesFromJson()
+}
+
+class "flutter_application_1::feature::orders::presentation::orders_list_screen.dart::OrdersListScreen" {
+  {static} +String routeName
+  +State<OrdersListScreen> createState()
+}
+
+"flutter::src::widgets::framework.dart::StatefulWidget" <|-- "flutter_application_1::feature::orders::presentation::orders_list_screen.dart::OrdersListScreen"
+
+class "flutter_application_1::feature::orders::presentation::orders_list_screen.dart::_OrdersListScreenState" {
+  -OrdersService _service
+  -List<OrderResponse> _items
+  -bool _loading
+  -bool _failed
+  +void initState()
+  -dynamic _load()
+  {static} -String _formatDate()
+  {static} -String _formatPrice()
+  +Widget build()
+}
+
+"flutter_application_1::feature::orders::presentation::orders_list_screen.dart::_OrdersListScreenState" o-- "flutter_application_1::feature::orders::api::orders_service.dart::OrdersService"
+"flutter::src::widgets::framework.dart::State" <|-- "flutter_application_1::feature::orders::presentation::orders_list_screen.dart::_OrdersListScreenState"
+
+class "flutter_application_1::feature::orders::presentation::order_detail_screen.dart::OrderDetailScreen" {
+  +int orderId
+  +State<OrderDetailScreen> createState()
+}
+
+"flutter::src::widgets::framework.dart::StatefulWidget" <|-- "flutter_application_1::feature::orders::presentation::order_detail_screen.dart::OrderDetailScreen"
+
+class "flutter_application_1::feature::orders::presentation::order_detail_screen.dart::_OrderDetailScreenState" {
+  -OrdersService _service
+  {static} -String _formatDate()
+  {static} -String _formatPrice()
+  +Widget build()
+}
+
+"flutter_application_1::feature::orders::presentation::order_detail_screen.dart::_OrderDetailScreenState" o-- "flutter_application_1::feature::orders::api::orders_service.dart::OrdersService"
+"flutter::src::widgets::framework.dart::State" <|-- "flutter_application_1::feature::orders::presentation::order_detail_screen.dart::_OrderDetailScreenState"
+
+class "flutter_application_1::feature::orders::presentation::order_detail_screen.dart::_DetailRow" {
+  +String label
+  +String value
+  +Widget build()
+}
+
+"flutter::src::widgets::framework.dart::StatelessWidget" <|-- "flutter_application_1::feature::orders::presentation::order_detail_screen.dart::_DetailRow"
+
+class "flutter_application_1::feature::products::api::productsService.dart::ProductsService" {
+  -Dio _dio
+  +dynamic getAll()
+  +dynamic getById()
+}
+
+"flutter_application_1::feature::products::api::productsService.dart::ProductsService" o-- "dio::src::dio.dart::Dio"
+
+class "flutter_application_1::feature::products::api::reviewsService.dart::CreateReviewResult" {
+  +bool ok
+  +String? errorMessage
+}
+
+class "flutter_application_1::feature::products::api::reviewsService.dart::ReviewsService" {
+  -Dio _dio
+  +dynamic getByProductId()
+  +dynamic create()
+  -String? _parseError()
+}
+
+"flutter_application_1::feature::products::api::reviewsService.dart::ReviewsService" o-- "dio::src::dio.dart::Dio"
+
+class "flutter_application_1::feature::products::data::models::productResponse.dart::ProductResponse" {
+  +int id
+  +String title
+  +String description
+  +double basePrice
+  +String imgUrl
+  +String productType
+  +String? typeDrink
+  +String? volume
+  +String? sizePizza
+  +String? thicknessPizza
+}
+
+class "flutter_application_1::feature::products::data::models::reviewResponse.dart::ReviewResponse" {
+  +int id
+  +int userId
+  +int productId
+  +int rating
+  +String comment
+  +DateTime? createdAt
+}
+
+class "flutter_application_1::feature::products::logic::menu_grouping.dart::MenuCatalogEntry" {
+  +List<ProductResponse> variants
+  +ProductResponse representative
+  +String title
+}
+
+"flutter_application_1::feature::products::logic::menu_grouping.dart::MenuCatalogEntry" o-- "flutter_application_1::feature::products::data::models::productResponse.dart::ProductResponse"
+
+class "flutter_application_1::feature::products::logic::review_eligibility.dart::ReviewEligibility" {
+  {static} -OrdersService _orders
+  {static} -Dio _dio
+  {static} +dynamic userHasOrderedProduct()
+  {static} -dynamic _fromOrders()
+  {static} -bool _orderContainsProduct()
+  {static} -int? _parseId()
+  {static} -int? _productIdFromLine()
+}
+
+"flutter_application_1::feature::products::logic::review_eligibility.dart::ReviewEligibility" o-- "flutter_application_1::feature::orders::api::orders_service.dart::OrdersService"
+"flutter_application_1::feature::products::logic::review_eligibility.dart::ReviewEligibility" o-- "dio::src::dio.dart::Dio"
+
+class "flutter_application_1::feature::products::presentation::menuScreen.dart::MenuScreen" {
+  {static} +String routeName
+  +State<MenuScreen> createState()
+}
+
+"flutter::src::widgets::framework.dart::StatefulWidget" <|-- "flutter_application_1::feature::products::presentation::menuScreen.dart::MenuScreen"
+
+class "flutter_application_1::feature::products::presentation::menuScreen.dart::_MenuScreenState" {
+  -ProductsService _service
+  -bool _loading
+  -String _type
+  -String _sort
+  -String _search
+  -List<MenuCatalogEntry> _catalog
+  -Timer? _debounce
+  +void dispose()
+  +void initState()
+  -dynamic _load()
+  -void _setType()
+  -void _setSort()
+  -void _setSearch()
+  +Widget build()
+}
+
+"flutter_application_1::feature::products::presentation::menuScreen.dart::_MenuScreenState" o-- "flutter_application_1::feature::products::api::productsService.dart::ProductsService"
+"flutter_application_1::feature::products::presentation::menuScreen.dart::_MenuScreenState" o-- "dart::async::Timer"
+"flutter::src::widgets::framework.dart::State" <|-- "flutter_application_1::feature::products::presentation::menuScreen.dart::_MenuScreenState"
+
+class "flutter_application_1::feature::products::presentation::menuScreen.dart::_Chip" {
+  +String label
+  +bool selected
+  +void Function() onTap
+  +Widget build()
+}
+
+"flutter_application_1::feature::products::presentation::menuScreen.dart::_Chip" o-- "dart::ui::void Function()"
+"flutter::src::widgets::framework.dart::StatelessWidget" <|-- "flutter_application_1::feature::products::presentation::menuScreen.dart::_Chip"
+
+class "flutter_application_1::feature::products::presentation::menuScreen.dart::_ProductRow" {
+  +MenuCatalogEntry entry
+  +void Function() onTap
+  -String _priceLabel()
+  +Widget build()
+}
+
+"flutter_application_1::feature::products::presentation::menuScreen.dart::_ProductRow" o-- "flutter_application_1::feature::products::logic::menu_grouping.dart::MenuCatalogEntry"
+"flutter_application_1::feature::products::presentation::menuScreen.dart::_ProductRow" o-- "dart::ui::void Function()"
+"flutter::src::widgets::framework.dart::StatelessWidget" <|-- "flutter_application_1::feature::products::presentation::menuScreen.dart::_ProductRow"
+
+class "flutter_application_1::feature::products::presentation::productDetailsScreen.dart::ProductDetailsScreen" {
+  +int productId
+  +List<ProductResponse>? variants
+  +State<ProductDetailsScreen> createState()
+}
+
+"flutter::src::widgets::framework.dart::StatefulWidget" <|-- "flutter_application_1::feature::products::presentation::productDetailsScreen.dart::ProductDetailsScreen"
+
+class "flutter_application_1::feature::products::presentation::productDetailsScreen.dart::_ProductDetailsScreenState" {
+  -ProductsService _service
+  -FavoritesService _favoritesService
+  -dynamic _future
+  -dynamic _reviewEligibleFuture
+  -List<ProductResponse>? _prefetched
+  -bool _favoriteBusy
+  -String _selectedSize
+  -String _selectedThickness
+  +void initState()
+  -List<String> _splitOptions()
+  -String _effectiveOption()
+  -String _formatPrice()
+  -String _cartSubtitle()
+  -List<String> _sizesForGroup()
+  -List<String> _thicknessesForGroup()
+  -ProductResponse _resolveVariant()
+  +Widget build()
+  -Widget _buildScrollContent()
+}
+
+"flutter_application_1::feature::products::presentation::productDetailsScreen.dart::_ProductDetailsScreenState" o-- "flutter_application_1::feature::products::api::productsService.dart::ProductsService"
+"flutter_application_1::feature::products::presentation::productDetailsScreen.dart::_ProductDetailsScreenState" o-- "flutter_application_1::feature::favorites::api::favorites_service.dart::FavoritesService"
+"flutter::src::widgets::framework.dart::State" <|-- "flutter_application_1::feature::products::presentation::productDetailsScreen.dart::_ProductDetailsScreenState"
+
+class "flutter_application_1::feature::products::presentation::productDetailsScreen.dart::_OptionPillGroup" {
+  +List<String> options
+  +String selected
+  +void Function(String) onSelect
+  +Widget build()
+}
+
+"flutter_application_1::feature::products::presentation::productDetailsScreen.dart::_OptionPillGroup" o-- "flutter::src::foundation::basic_types.dart::void Function(String)"
+"flutter::src::widgets::framework.dart::StatelessWidget" <|-- "flutter_application_1::feature::products::presentation::productDetailsScreen.dart::_OptionPillGroup"
+
+class "flutter_application_1::feature::products::presentation::reviewsScreen.dart::ReviewsScreen" {
+  +int productId
+  +State<ReviewsScreen> createState()
+}
+
+"flutter::src::widgets::framework.dart::StatefulWidget" <|-- "flutter_application_1::feature::products::presentation::reviewsScreen.dart::ReviewsScreen"
+
+class "flutter_application_1::feature::products::presentation::reviewsScreen.dart::_ReviewsScreenState" {
+  -ReviewsService _service
+  -bool _loading
+  -List<ReviewResponse> _reviews
+  -bool _canLeaveReview
+  +void initState()
+  -dynamic _load()
+  -dynamic _openCreateDialog()
+  +Widget build()
+}
+
+"flutter_application_1::feature::products::presentation::reviewsScreen.dart::_ReviewsScreenState" o-- "flutter_application_1::feature::products::api::reviewsService.dart::ReviewsService"
+"flutter::src::widgets::framework.dart::State" <|-- "flutter_application_1::feature::products::presentation::reviewsScreen.dart::_ReviewsScreenState"
+
+class "flutter_application_1::feature::profile::api::profile_service.dart::ProfileService" {
+  -Dio _dio
+  +dynamic getProfile()
+  +dynamic Future()
+  +dynamic ()
+  +dynamic >()
+  +dynamic updateProfile()
+  +dynamic Future()
+  +dynamic ()
+  +dynamic >()
+  +dynamic changePassword()
+}
+
+"flutter_application_1::feature::profile::api::profile_service.dart::ProfileService" o-- "dio::src::dio.dart::Dio"
+
+class "flutter_application_1::feature::profile::data::models::profile_response.dart::ProfileResponse" {
+  +int id
+  +String username
+  +String email
+  +String phone
+  +String role
+}
+
+class "flutter_application_1::feature::profile::presentation::change_password_screen.dart::ChangePasswordScreen" {
+  +State<ChangePasswordScreen> createState()
+}
+
+"flutter::src::widgets::framework.dart::StatefulWidget" <|-- "flutter_application_1::feature::profile::presentation::change_password_screen.dart::ChangePasswordScreen"
+
+class "flutter_application_1::feature::profile::presentation::change_password_screen.dart::_ChangePasswordScreenState" {
+  -GlobalKey<FormState> _formKey
+  -TextEditingController _oldController
+  -TextEditingController _newController
+  -TextEditingController _confirmController
+  -ProfileService _service
+  -bool _saving
+  -bool _obscureOld
+  -bool _obscureNew
+  -bool _obscureConfirm
+  {static} -TextStyle _fieldStyle
+  -InputDecoration _decoration()
+  +void dispose()
+  -dynamic _submit()
+  +Widget build()
+}
+
+"flutter_application_1::feature::profile::presentation::change_password_screen.dart::_ChangePasswordScreenState" o-- "flutter::src::widgets::framework.dart::GlobalKey<FormState>"
+"flutter_application_1::feature::profile::presentation::change_password_screen.dart::_ChangePasswordScreenState" o-- "flutter::src::widgets::editable_text.dart::TextEditingController"
+"flutter_application_1::feature::profile::presentation::change_password_screen.dart::_ChangePasswordScreenState" o-- "flutter_application_1::feature::profile::api::profile_service.dart::ProfileService"
+"flutter_application_1::feature::profile::presentation::change_password_screen.dart::_ChangePasswordScreenState" o-- "flutter::src::painting::text_style.dart::TextStyle"
+"flutter::src::widgets::framework.dart::State" <|-- "flutter_application_1::feature::profile::presentation::change_password_screen.dart::_ChangePasswordScreenState"
+
+class "flutter_application_1::feature::profile::presentation::edit_profile_screen.dart::EditProfileScreen" {
+  +String initialUsername
+  +String initialPhone
+  +String initialEmail
+  +State<EditProfileScreen> createState()
+}
+
+"flutter::src::widgets::framework.dart::StatefulWidget" <|-- "flutter_application_1::feature::profile::presentation::edit_profile_screen.dart::EditProfileScreen"
+
+class "flutter_application_1::feature::profile::presentation::edit_profile_screen.dart::_EditProfileScreenState" {
+  -GlobalKey<FormState> _formKey
+  -TextEditingController _usernameController
+  -TextEditingController _phoneController
+  -ProfileService _service
+  -bool _saving
+  {static} -TextStyle _fieldStyle
+  -InputDecoration _decoration()
+  +void initState()
+  +void dispose()
+  -dynamic _save()
+  +Widget build()
+}
+
+"flutter_application_1::feature::profile::presentation::edit_profile_screen.dart::_EditProfileScreenState" o-- "flutter::src::widgets::framework.dart::GlobalKey<FormState>"
+"flutter_application_1::feature::profile::presentation::edit_profile_screen.dart::_EditProfileScreenState" o-- "flutter::src::widgets::editable_text.dart::TextEditingController"
+"flutter_application_1::feature::profile::presentation::edit_profile_screen.dart::_EditProfileScreenState" o-- "flutter_application_1::feature::profile::api::profile_service.dart::ProfileService"
+"flutter_application_1::feature::profile::presentation::edit_profile_screen.dart::_EditProfileScreenState" o-- "flutter::src::painting::text_style.dart::TextStyle"
+"flutter::src::widgets::framework.dart::State" <|-- "flutter_application_1::feature::profile::presentation::edit_profile_screen.dart::_EditProfileScreenState"
+
+class "flutter_application_1::feature::profile::presentation::profile_screen.dart::ProfileScreen" {
+  {static} +String routeName
+  +State<ProfileScreen> createState()
+}
+
+"flutter::src::widgets::framework.dart::StatefulWidget" <|-- "flutter_application_1::feature::profile::presentation::profile_screen.dart::ProfileScreen"
+
+class "flutter_application_1::feature::profile::presentation::profile_screen.dart::_ProfileScreenState" {
+  -SessionStorage _session
+  -AuthService _authService
+  -ProfileService _profileService
+  -OrdersService _ordersService
+  -DeliveryAddressesService _addressesService
+  -ProfileResponse? _profile
+  -List<OrderResponse>? _ordersSnapshot
+  -List<DeliveryAddressResponse>? _addressesSnapshot
+  -bool _loading
+  -bool _loadFailed
+  +void initState()
+  -dynamic _loadProfile()
+  -dynamic _logout()
+  -String _displayPhone()
+  +Widget build()
+}
+
+"flutter_application_1::feature::profile::presentation::profile_screen.dart::_ProfileScreenState" o-- "flutter_application_1::core::storage::session_storage.dart::SessionStorage"
+"flutter_application_1::feature::profile::presentation::profile_screen.dart::_ProfileScreenState" o-- "flutter_application_1::feature::auth::api::authService.dart::AuthService"
+"flutter_application_1::feature::profile::presentation::profile_screen.dart::_ProfileScreenState" o-- "flutter_application_1::feature::profile::api::profile_service.dart::ProfileService"
+"flutter_application_1::feature::profile::presentation::profile_screen.dart::_ProfileScreenState" o-- "flutter_application_1::feature::orders::api::orders_service.dart::OrdersService"
+"flutter_application_1::feature::profile::presentation::profile_screen.dart::_ProfileScreenState" o-- "flutter_application_1::feature::delivery::api::delivery_addresses_service.dart::DeliveryAddressesService"
+"flutter_application_1::feature::profile::presentation::profile_screen.dart::_ProfileScreenState" o-- "flutter_application_1::feature::profile::data::models::profile_response.dart::ProfileResponse"
+"flutter::src::widgets::framework.dart::State" <|-- "flutter_application_1::feature::profile::presentation::profile_screen.dart::_ProfileScreenState"
+
+class "flutter_application_1::feature::profile::presentation::profile_screen.dart::_ProfileMenuButton" {
+  +IconData icon
+  +String label
+  +bool showChevron
+  +void Function() onTap
+  +Widget build()
+}
+
+"flutter_application_1::feature::profile::presentation::profile_screen.dart::_ProfileMenuButton" o-- "flutter::src::widgets::icon_data.dart::IconData"
+"flutter_application_1::feature::profile::presentation::profile_screen.dart::_ProfileMenuButton" o-- "dart::ui::void Function()"
+"flutter::src::widgets::framework.dart::StatelessWidget" <|-- "flutter_application_1::feature::profile::presentation::profile_screen.dart::_ProfileMenuButton"
+
+class "flutter_application_1::feature::profile::presentation::profile_screen.dart::_StatCard" {
+  +String title
+  +int count
+  +Widget trailing
+  +void Function()? onTap
+  +Widget build()
+}
+
+"flutter_application_1::feature::profile::presentation::profile_screen.dart::_StatCard" o-- "flutter::src::widgets::framework.dart::Widget"
+"flutter_application_1::feature::profile::presentation::profile_screen.dart::_StatCard" o-- "dart::ui::void Function()"
+"flutter::src::widgets::framework.dart::StatelessWidget" <|-- "flutter_application_1::feature::profile::presentation::profile_screen.dart::_StatCard"
+
+class "flutter_application_1::main.dart::MainApp" {
+  +Widget build()
+}
+
+"flutter::src::widgets::framework.dart::StatelessWidget" <|-- "flutter_application_1::main.dart::MainApp"
+
+
+@enduml

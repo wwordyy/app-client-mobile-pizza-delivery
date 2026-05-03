@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/core/config/input_limits.dart';
 import 'package:flutter_application_1/core/storage/session_storage.dart';
+import 'package:flutter_application_1/core/widgets/pizzeria_logo.dart';
 import 'package:flutter_application_1/core/utils/validators.dart';
 import 'package:flutter_application_1/feature/auth/api/authService.dart';
 import 'package:flutter_application_1/feature/home/presentation/homeScreen.dart';
@@ -108,14 +110,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       const SizedBox(height: 18),
-                      const Text(
-                        'пиццерия',
-                        style: TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.w800,
-                          color: Color(0xFFFF3E00),
-                        ),
-                      ),
+                      const PizzeriaLogo(fontSize: 22),
                       const SizedBox(height: 84),
                       const Text(
                         'РЕГИСТРАЦИЯ',
@@ -134,7 +129,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               controller: _nicknameController,
                               style: _fieldTextStyle,
                               cursorColor: Colors.black87,
-                              decoration: pill.copyWith(hintText: 'Никнейм'),
+                              maxLength: InputLimits.username,
+                              decoration: pill.copyWith(
+                                hintText: 'Никнейм',
+                                counterText: '',
+                              ),
                               validator: Validators.nickname,
                               textInputAction: TextInputAction.next,
                             ),
@@ -143,7 +142,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               controller: _emailController,
                               style: _fieldTextStyle,
                               cursorColor: Colors.black87,
-                              decoration: pill.copyWith(hintText: 'Email'),
+                              maxLength: InputLimits.email,
+                              decoration: pill.copyWith(
+                                hintText: 'Email',
+                                counterText: '',
+                              ),
                               validator: Validators.email,
                               keyboardType: TextInputType.emailAddress,
                               textInputAction: TextInputAction.next,
@@ -153,8 +156,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               controller: _passwordController,
                               style: _fieldTextStyle,
                               cursorColor: Colors.black87,
+                              maxLength: InputLimits.password,
                               decoration: pill.copyWith(
                                 hintText: 'Пароль',
+                                counterText: '',
                                 suffixIcon: IconButton(
                                   onPressed: () => setState(
                                     () => _obscurePassword = !_obscurePassword,
@@ -176,8 +181,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               controller: _confirmPasswordController,
                               style: _fieldTextStyle,
                               cursorColor: Colors.black87,
+                              maxLength: InputLimits.password,
                               decoration: pill.copyWith(
                                 hintText: 'Подтвердите пароль',
+                                counterText: '',
                                 suffixIcon: IconButton(
                                   onPressed: () => setState(
                                     () => _obscurePassword = !_obscurePassword,
